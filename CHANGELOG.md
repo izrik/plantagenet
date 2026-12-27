@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Post and page editors now reject empty or whitespace-only titles before
+  submitting the form.
+
 ## [v1.2] - 2026-10-30
 
 Real user accounts. The site-wide password is retired in favour of
