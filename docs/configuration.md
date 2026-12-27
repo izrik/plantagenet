@@ -18,16 +18,32 @@ Settings live on the `Config` class in `plantagenet.py` and come from
 | `PLANTAGENET_SITEURL` | `'http://localhost:1177'` | Canonical site URL |
 | `PLANTAGENET_CUSTOM_TEMPLATES` | — | Path to custom templates directory |
 | `PLANTAGENET_AUTHOR` | `'The Author'` | Default author name for posts |
+| `PLANTAGENET_COPYRIGHT` | `''` | Copyright date string for the footer |
 | `PLANTAGENET_LOCAL_RESOURCES` | `False` | Serve Bootstrap CSS locally |
 | `PLANTAGENET_EXTERN_ROOT` | — | External root path for assets |
 | `PLANTAGENET_EXTRA_LINKS` | — | Additional navbar links |
 
 ## Runtime Overrides
 
-Some settings (site name, site URL, author, extra links) can also be
+Some settings (site name, site URL, author, copyright, extra links) can also be
 overridden at runtime via the `Option` table, which takes precedence over
 `Config`. Use the admin interface or the `--set-option` CLI flag to update
 these values.
+
+## Footer Copyright
+
+The footer copyright line comes from the `copyright` option, falling back to
+`PLANTAGENET_COPYRIGHT` and then to the author name:
+
+| Configuration | Footer line |
+|---------------|-------------|
+| `copyright` option set | `Copyright © 2012 - 2026.` |
+| only `PLANTAGENET_COPYRIGHT` set | `Copyright © 2012 - 2026.` |
+| neither set | `Copyright © The Author.` |
+
+The value is a date string, not a full sentence — the template supplies
+`Copyright ©` and the trailing period. Administrators edit it at `/admin`;
+the form warns when the current year is missing from the value.
 
 ## Users and Authentication
 
