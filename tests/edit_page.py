@@ -12,6 +12,9 @@ def test_edit_page_get_returns_200(cl, login):
     login()
     response = cl.get('/page/{}/edit'.format(page.slug))
     assert response.status_code == 200
+    title = response.data.split(b'name="title"', 1)[1].split(b'>', 1)[0]
+    assert b'required' in title
+    assert rb'pattern=".*\S.*"' in title
 
 
 def test_edit_page_get_returns_401_unauthenticated(cl):
