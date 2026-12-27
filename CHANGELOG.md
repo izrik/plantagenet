@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **A configurable footer copyright** (#92, closes #116). The footer used
+  to hard-code the year 2017 and always credit the author, so a site that
+  outgrew its first year had no way to say otherwise. The footer now reads
+  the `copyright` option: set it and it renders
+  `Copyright © 2012 - 2026.`, leave it empty and the footer falls back to
+  the author name as before. Administrators edit it on `/admin`, where the
+  field warns when the current year is missing from the value — the easy
+  mistake is to set it once and forget to roll it forward. It can also be
+  seeded with `PLANTAGENET_COPYRIGHT` or `--copyright` before the site is
+  first run.
+
 ## [v1.2] - 2026-10-30
 
 Real user accounts. The site-wide password is retired in favour of
