@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **A configurable copyright string for the footer** (#92). The footer no
+  longer hard-codes the year 2017. The string is set on `/admin`, with the
+  `--copyright` flag or with `PLANTAGENET_COPYRIGHT`, and the admin page
+  warns when the value does not mention the current year. Sites that leave
+  it empty get the author name on its own.
+
 ## [v1.2] - 2026-10-30
 
 Real user accounts. The site-wide password is retired in favour of
