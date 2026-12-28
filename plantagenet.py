@@ -28,6 +28,7 @@ import os
 from os import environ
 import re
 import secrets
+import sys
 from urllib.parse import urljoin
 from urllib.parse import urlparse
 
@@ -84,8 +85,11 @@ class ConfigError(PlantagenetError):
     pass
 
 
+DEFAULT_SECRET_KEY = 'secret'
+
+
 class Config(object):
-    SECRET_KEY = environ.get('PLANTAGENET_SECRET_KEY', 'secret')
+    SECRET_KEY = environ.get('PLANTAGENET_SECRET_KEY', DEFAULT_SECRET_KEY)
     HOST = environ.get('PLANTAGENET_HOST', '127.0.0.1')
     PORT = environ.get('PLANTAGENET_PORT', 1177)
     DEBUG = environ.get('PLANTAGENET_DEBUG', False)
@@ -98,6 +102,22 @@ class Config(object):
     LOCAL_RESOURCES = environ.get('PLANTAGENET_LOCAL_RESOURCES', False)
     EXTERN_ROOT = environ.get('PLANTAGENET_EXTERN_ROOT', None)
     EXTRA_LINKS = environ.get('PLANTAGENET_EXTRA_LINKS', '')
+
+
+def reject_default_secret_key():
+    """Refuse to serve requests with the default secret key.
+
+    The default is convenient for local work and for the test suite, but a
+    deployment that inherits it signs its session cookies with a key that is
+    published in this repository, and anyone could then forge an admin login.
+    """
+    if Config.SECRET_KEY == DEFAULT_SECRET_KEY and not Config.DEBUG:
+        print('Refusing to start: PLANTAGENET_SECRET_KEY is not set, so session '
+              'cookies would be signed with the default key. Generate one with '
+              '--create-secret-key and pass it with --secret-key or '
+              'PLANTAGENET_SECRET_KEY, or run with --debug for local work.',
+              file=sys.stderr)
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":
@@ -1302,6 +1322,7 @@ def run():
         db.session.delete(option)
         db.session.commit()
     else:
+        reject_default_secret_key()
         app.run(debug=Config.DEBUG, host=Config.HOST, port=Config.PORT,
                 use_reloader=Config.DEBUG)
 
