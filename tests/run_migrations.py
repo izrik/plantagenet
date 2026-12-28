@@ -3,7 +3,7 @@ import tempfile
 
 import plantagenet
 from plantagenet import app
-from sqlalchemy import create_engine, text
+from sqlalchemy import create_engine, inspect, text
 import pytest
 
 
@@ -90,6 +90,19 @@ def test_run_migrations_backfills_post_published_date():
     assert rows[2] is None
 
 
+def assert_post_date_index(engine):
+    indexes = {i['name']: i for i in inspect(engine).get_indexes('post')}
+    assert indexes['ix_post_date']['column_names'] == ['date']
+    assert not indexes['ix_post_date']['unique']
+
+
+def test_run_migrations_indexes_post_date():
+    engine = create_engine('sqlite://')
+    create_legacy_schema(engine)
+    plantagenet.run_migrations(engine)
+    assert_post_date_index(engine)
+
+
 def test_run_migrations_creates_the_users_table():
     engine = create_engine('sqlite://')
     create_legacy_schema(engine)
@@ -118,6 +131,7 @@ def test_run_migrations_removes_the_site_wide_password():
 
 def test_run_migrations_stamp_only_records_without_running(ctx):
     engine = app.db.engine
+    assert_post_date_index(engine)
     # The schema is already up to date from create_all, so running the
     # migrations would fail; stamping should only record them
     plantagenet.run_migrations(engine, stamp_only=True)
@@ -129,6 +143,7 @@ def test_run_migrations_stamp_only_records_without_running(ctx):
     assert '0.3' in versions
     assert '0.4' in versions
     assert '0.5' in versions
+    assert '0.6' in versions
     # A subsequent normal run has nothing left to apply
     plantagenet.run_migrations(engine)
 

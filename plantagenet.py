@@ -336,7 +336,7 @@ class Post(db.Model):
     _content = db.Column(db.Text, name='content')
     summary = db.Column(db.Text)
     notes = db.Column(db.Text)
-    date = db.Column(db.DateTime)
+    date = db.Column(db.DateTime, index=True)
     last_updated_date = db.Column(db.DateTime, nullable=False)
     published_date = db.Column(db.DateTime, nullable=True)
     is_draft = db.Column(db.Boolean, nullable=False, default=False)
