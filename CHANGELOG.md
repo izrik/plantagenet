@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- The tags page now links to posts without tags under **(untagged)**
+  (#49). Like other tags, it counts and lists drafts only for signed-in
+  users and stays hidden when there are no visible posts in the group.
+
 ## [v1.2] - 2026-10-30
 
 Real user accounts. The site-wide password is retired in favour of

@@ -489,6 +489,28 @@ class Tag(db.Model):
         return db.session.execute(stmt).scalars()
 
 
+class Untagged:
+    """A virtual tag for posts with no tags, never stored in the database."""
+
+    id = 'untagged'
+    name = '(untagged)'
+
+    @staticmethod
+    def _posts(include_drafts):
+        stmt = db.select(Post).where(~Post.tags.any())
+        if not include_drafts:
+            stmt = stmt.filter_by(is_draft=False)
+        return stmt
+
+    def post_count(self, include_drafts=False):
+        stmt = self._posts(include_drafts).with_only_columns(
+            db.func.count(Post.id))
+        return db.session.execute(stmt).scalar()
+
+    def get_posts(self, include_drafts=False):
+        return db.session.execute(self._posts(include_drafts)).scalars()
+
+
 class Page(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     _title = db.Column(db.String(100), name='title')
@@ -814,15 +836,17 @@ def create_new():
 
 
 def list_tags():
-    tags = Tag.list()
     include_drafts = current_user.is_authenticated
-    tag_counts = [(tag, tag.post_count(include_drafts=include_drafts))
-                  for tag in tags]
+    tag_counts = []
+    for tag in [*Tag.list(), Untagged()]:
+        count = tag.post_count(include_drafts=include_drafts)
+        if count:
+            tag_counts.append((tag, count))
     return render_template('list_tags.html', tag_counts=tag_counts)
 
 
 def get_tag(tag_id):
-    tag = Tag.get(tag_id)
+    tag = Untagged() if tag_id == Untagged.id else Tag.get(tag_id)
     posts = tag.get_posts(include_drafts=current_user.is_authenticated)
     return render_template("tag.html", tag=tag, posts=posts)
 

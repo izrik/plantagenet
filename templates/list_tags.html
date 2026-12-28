@@ -25,15 +25,13 @@
     {% set index = Options.seq().__next__ %}
     {% set odd_even = Options.cycle(['odd', 'even']).__next__ %}
     {% for tag, post_count in tag_counts %}
-        {% if post_count > 0 %}
         <div class="index-tag index-tag-id-{{tag.id}} index-tag-index-{{index()}} index-tag-{{odd_even()}}">
             <a href="{{ url_for('get_tag', tag_id=tag.id) }}">
-                <h1>{{ tag.name }} <small>- {{post_count}} posts</small>
+                <h1>{{ tag.name }} <small>- {{post_count}} {{ 'post' if post_count == 1 else 'posts' }}</small>
                 </h1>
             </a>
             <hr/>
         </div>
-        {% endif %}
     {% else %}
         <p>No tags found</p>
     {% endfor %}
