@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- The server refuses to start when `PLANTAGENET_SECRET_KEY` is unset and
+  debug mode is off, instead of silently signing session cookies with the
+  default key. Local work can keep the default by running with `--debug`.
+
 ## [v1.2] - 2026-10-30
 
 Real user accounts. The site-wide password is retired in favour of
