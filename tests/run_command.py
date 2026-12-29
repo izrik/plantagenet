@@ -140,3 +140,24 @@ def test_run_set_user_password_unknown_email_exits(ctx, monkeypatch):
 def test_run_list_users(ctx, monkeypatch):
     _set_args(monkeypatch, list_users=True)
     plantagenet.run()
+
+
+def test_run_refuses_the_default_secret_key(ctx, monkeypatch):
+    _set_args(monkeypatch)
+    monkeypatch.setattr(plantagenet.Config, 'SECRET_KEY', 'secret')
+    monkeypatch.setattr(plantagenet.Config, 'DEBUG', False)
+
+    with pytest.raises(SystemExit):
+        plantagenet.run()
+
+
+def test_run_serves_with_a_custom_secret_key(ctx, monkeypatch):
+    _set_args(monkeypatch)
+    monkeypatch.setattr(plantagenet.Config, 'SECRET_KEY', 'a-generated-key')
+    served = []
+    monkeypatch.setattr(plantagenet.app, 'run',
+                        lambda **kwargs: served.append(kwargs))
+
+    plantagenet.run()
+
+    assert served

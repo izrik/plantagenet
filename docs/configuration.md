@@ -8,7 +8,7 @@ Settings live on the `Config` class in `plantagenet.py` and come from
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `PLANTAGENET_SECRET_KEY` | `'secret'` | Flask secret key for session signing |
+| `PLANTAGENET_SECRET_KEY` | `'secret'` | Flask secret key for session signing (the default is refused outside debug mode) |
 | `PLANTAGENET_HOST` | `'127.0.0.1'` | Host address to bind to |
 | `PLANTAGENET_PORT` | `1177` | Port to listen on |
 | `PLANTAGENET_DEBUG` | `False` | Enable Flask debug mode |
@@ -21,6 +21,24 @@ Settings live on the `Config` class in `plantagenet.py` and come from
 | `PLANTAGENET_LOCAL_RESOURCES` | `False` | Serve Bootstrap CSS locally |
 | `PLANTAGENET_EXTERN_ROOT` | — | External root path for assets |
 | `PLANTAGENET_EXTRA_LINKS` | — | Additional navbar links |
+
+## Secret Key
+
+`PLANTAGENET_SECRET_KEY` signs the session cookie that keeps a user logged
+in. When it is unset, the app falls back to the built-in placeholder
+`'secret'`, which is part of this repository and therefore public: anyone
+could forge a cookie and be logged in as the administrator. Generating a
+real one is a single command:
+
+```sh
+python plantagenet.py --create-secret-key
+```
+
+Outside debug mode the app refuses to start while the key is still the
+placeholder, and so does `docker_start.sh`, so an instance cannot be
+deployed with it by accident. Debug mode only prints a warning at startup,
+which keeps local runs convenient. `--secret-key KEY` overrides the setting
+for a single run.
 
 ## Runtime Overrides
 

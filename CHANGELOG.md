@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Security
+
+- Refuse to start with the built-in default secret key unless debug mode is
+  on. An instance deployed with it signs session cookies with a value that
+  is public in this repository, so anyone could forge an administrator
+  login. Set `PLANTAGENET_SECRET_KEY`, pass `--secret-key`, or run
+  `--create-secret-key` to generate one. `docker_start.sh` checks for the
+  variable before starting the server.
+
 ## [v1.2] - 2026-10-30
 
 Real user accounts. The site-wide password is retired in favour of

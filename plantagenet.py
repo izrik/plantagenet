@@ -28,6 +28,7 @@ import os
 from os import environ
 import re
 import secrets
+import sys
 from urllib.parse import urljoin
 from urllib.parse import urlparse
 
@@ -85,6 +86,8 @@ class ConfigError(PlantagenetError):
 
 
 class Config(object):
+    # The fallback below is a placeholder, not a key: check_secret_key()
+    # refuses to serve with it outside debug mode.
     SECRET_KEY = environ.get('PLANTAGENET_SECRET_KEY', 'secret')
     HOST = environ.get('PLANTAGENET_HOST', '127.0.0.1')
     PORT = environ.get('PLANTAGENET_PORT', 1177)
@@ -1198,6 +1201,30 @@ def reset_slug(post_id):
     print('New slug is "{}"'.format(post.slug))
 
 
+def check_secret_key():
+    """Stop a deployment from inheriting the built-in default secret key.
+
+    The default is convenient for local work and for the test suite, so it
+    stays. An instance served with it signs the session cookies with a
+    value that is printed in this repository, which anyone can use to
+    forge a login. Debug mode only gets a warning, so that local runs and
+    tests keep working.
+    """
+    # This compares against the default value; there is no credential
+    # here, so B105 is suppressed.
+    if Config.SECRET_KEY != 'secret':  # nosec B105
+        return
+    msg = ('the secret key is still the built-in default, so session '
+           'cookies can be forged by anyone. Set PLANTAGENET_SECRET_KEY, '
+           'pass --secret-key, or run --create-secret-key to generate '
+           'one.')
+    if Config.DEBUG:
+        print('Warning: {}'.format(msg), file=sys.stderr)
+        return
+    print('Error: {}'.format(msg), file=sys.stderr)
+    sys.exit(1)
+
+
 def run():
     print('__revision__: {}'.format(__revision__))
     print('Site name: {}'.format(Config.SITENAME))
@@ -1302,6 +1329,7 @@ def run():
         db.session.delete(option)
         db.session.commit()
     else:
+        check_secret_key()
         app.run(debug=Config.DEBUG, host=Config.HOST, port=Config.PORT,
                 use_reloader=Config.DEBUG)
 
